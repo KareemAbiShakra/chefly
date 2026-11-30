@@ -15,7 +15,7 @@ const completed = value => Response.json({
 });
 
 async function serve(t, options = {}) {
-  const server = createCheflyServer({ provider: 'openai', apiKey: 'test-key-private', model: 'test-model', usdaApiKey: '', ...options });
+  const server = createCheflyServer({ provider: 'openai', apiKey: 'test-key-private', model: 'test-model', ...options });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));

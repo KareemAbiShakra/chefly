@@ -38,18 +38,6 @@ The local backend uses [Ollama's chat API](https://docs.ollama.com/api/chat) wit
 
 ## Endpoints
 
-### USDA food database
-
-The **Explore food & nutrition** panel searches USDA FoodData Central for generic foods and displays energy, protein, carbohydrate and fat **per 100 g**. Select a record matching the preparation (raw/cooked, etc.); these are not recipe or serving totals. Missing nutrients are shown as not reported, never zero.
-
-USDA lookup runs on the server. `USDA_API_KEY` defaults to the public `DEMO_KEY`, which allows 30 requests/hour and 50/day per IP. For regular use, obtain a free key at https://fdc.nal.usda.gov/api-key-signup/ and set `USDA_API_KEY=your_key` in `.env`, then restart. An explicitly empty value disables USDA access. Keys are never returned to the browser. Search results are cached in memory for 24 hours (up to 200 queries); HTTP 429 triggers a one-hour cooldown. Searches run on submission, not each keystroke.
-
-Unknown ingredients are accepted from USDA only when a food description matches the submitted name exactly, after case/whitespace normalization. Broad matches, missing records, timeouts and outages fall back to the existing AI check. Local accepted/rejected ingredients keep their existing behavior. The demo quota is shared by food search and ingredient checks.
-
-Data source: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, https://fdc.nal.usda.gov/ (public domain, CC0). API documentation: https://fdc.nal.usda.gov/api-guide/.
-
-`GET /api/foods/search?q=lentils` returns up to 10 food records with source links and per-100g nutrients. `/api/status` includes database configuration status (not a live USDA connectivity check).
-
 | Route | Purpose |
 | --- | --- |
 | `GET /api/status` | Provider, model, local model readiness, and request timeout |
@@ -78,6 +66,6 @@ For a real-browser check with a temporary Chrome profile, run `node browser-smok
 
 ## Public browser edition
 
-Run `node build-public.mjs` to create the GitHub Pages site in `dist/`. Visitors can match pantry ingredients, scale portions and save recipes on their device. AI generation, unfamiliar-food verification and USDA queries require the Node backend described above.
+Run `node build-public.mjs` to create the GitHub Pages site in `dist/`. Visitors can match pantry ingredients, scale portions and save recipes on their device. AI generation and unfamiliar-food verification require the Node backend described above.
 
 The Pages workflow deploys on pushes to `main` once the repository's Pages build source is set to GitHub Actions. The file `chefly-qr.png` encodes https://kareemabishakra.github.io/chefly/. Share it after that address loads successfully.

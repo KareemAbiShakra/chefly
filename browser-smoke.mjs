@@ -8,9 +8,7 @@ import assert from 'node:assert/strict';
 import { createCheflyServer } from './server.js';
 
 const localAI = process.env.CHEFLY_SMOKE_PROVIDER === 'ollama';
-const server = createCheflyServer({ provider: localAI ? 'ollama' : 'openai', apiKey: '', usdaApiKey: 'browser-test',
-  usdaFetchImpl: async () => Response.json({ foods: [{ fdcId: 123, description: 'Lentils, cooked', dataType: 'Foundation',
-    foodNutrients: [{ nutrientId: 1003, unitName: 'G', value: 9 }, { nutrientId: 1008, unitName: 'KCAL', value: 116 }] }] }) });
+const server = createCheflyServer({ provider: localAI ? 'ollama' : 'openai', apiKey: '' });
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -124,10 +122,6 @@ try {
   // Override only this isolated test tab's confirmation for its own sample recipe.
   await evaluate("window.confirm = () => true; document.querySelector('#delete-own-recipe').click()");
   await waitFor("document.querySelector('#my-recipes-count').textContent === '0'");
-  await evaluate("document.querySelector('#food-search-query').value = 'lentils'; document.querySelector('#food-search-form').requestSubmit()");
-  await waitFor("document.querySelector('#food-search-results').textContent.includes('Lentils, cooked')");
-  assert.equal(await evaluate("document.querySelector('#food-search-results').textContent.includes('116 kcal')"), true);
-  assert.equal(await evaluate("document.querySelector('#food-search-results').textContent.includes('not reported')"), true);
   assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), true);
   assert.deepEqual(errors, []);
   console.log('Browser checks passed: create, reload, edit, portion scaling, ingredient filtering, spelling suggestions, and mobile layout.');

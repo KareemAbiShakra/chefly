@@ -6,7 +6,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createOpenAIClient, objectSchema } from './openai.js';
 import { createOllamaClient, getOllamaStatus } from './ollama.js';
-import { createUSDAClient } from './usda.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -90,9 +89,7 @@ function sendJson(res, statusCode, data) {
 
 export function createCheflyServer({ provider = AI_PROVIDER, apiKey = OPENAI_API_KEY,
   model = provider === 'ollama' ? OLLAMA_MODEL : OPENAI_MODEL,
-  baseUrl = OLLAMA_BASE_URL, fetchImpl = fetch,
-  usdaApiKey = process.env.USDA_API_KEY ?? 'DEMO_KEY', usdaFetchImpl = fetch } = {}) {
-  const usda = createUSDAClient({ apiKey: usdaApiKey, fetchImpl: usdaFetchImpl });
+  baseUrl = OLLAMA_BASE_URL, fetchImpl = fetch } = {}) {
   if (!['ollama', 'openai'].includes(provider)) throw new Error('AI_PROVIDER must be ollama or openai.');
   const providerLabel = provider === 'ollama' ? 'Qwen (Ollama)' : 'OpenAI';
   const requestAI = provider === 'ollama'
@@ -110,16 +107,7 @@ export function createCheflyServer({ provider = AI_PROVIDER, apiKey = OPENAI_API
       if (local.status !== 'unknown') {
         results[item] = { isFood: local.status === 'accepted', confidence: 1, reason: local.reason };
       } else {
-        let match;
-        if (usda.enabled) {
-          try {
-            const foods = await usda.search(item);
-            // A broad search hit is not enough to classify an ingredient as food.
-            match = foods.find(food => food.name.toLowerCase().trim() === item.toLowerCase().trim());
-          } catch { /* Keep the existing AI check on outages or quota exhaustion. */ }
-        }
-        if (match) results[item] = { isFood: true, confidence: 1, reason: 'Matched USDA food record.', source: 'usda', foodId: match.id };
-        else unknown.push(item);
+        unknown.push(item);
       }
     }
     if (unknown.length) {
@@ -295,18 +283,8 @@ export function createCheflyServer({ provider = AI_PROVIDER, apiKey = OPENAI_API
         requestTimeoutMs: AI_TIMEOUT_MS,
         keyConfigured: Boolean(apiKey),
         knownFoodsCount: KNOWN_FOODS.size,
-        foodDatabase: { provider: 'USDA FoodData Central', enabled: usda.enabled, demo: usda.demo },
         timestamp: new Date().toISOString()
       });
-    }
-
-    if (req.method === 'GET' && pathname === '/api/foods/search') {
-      try {
-        const foods = await usda.search(parsedUrl.searchParams.get('q'));
-        return sendJson(res, 200, { success: true, source: 'USDA FoodData Central', demo: usda.demo, foods });
-      } catch (error) {
-        return sendJson(res, error.statusCode || 503, { success: false, error: error.message });
-      }
     }
 
     // API Route: Smart Food Verification
@@ -385,7 +363,7 @@ export function createCheflyServer({ provider = AI_PROVIDER, apiKey = OPENAI_API
 
     // Static File Serving
     if (req.method === 'GET') {
-      const publicFiles = new Set(['/index.html', '/app.js', '/food-search.js', '/ingredients.js', '/recipes.js', '/style.css', '/logo.svg', '/pasta.jpg']);
+      const publicFiles = new Set(['/index.html', '/app.js', '/ingredients.js', '/recipes.js', '/style.css', '/logo.svg', '/pasta.jpg']);
       const filePath = pathname === '/' ? '/index.html' : pathname;
       if (!publicFiles.has(filePath)) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });
