@@ -1,0 +1,24 @@
+{
+  "name": "chefly",
+  "version": "1.0.0",
+  "description": "Chefly ? Meal recommendations and ingredient checks with local Qwen via Ollama",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "chefly",
+    "recipe",
+    "ai",
+    "qwen",
+    "ollama"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20.12"
+  }
+}

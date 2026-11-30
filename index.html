@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Turn the ingredients you have into an AI-recommended meal that fits your time and servings.">
+  <title>Chefly — What's for dinner?</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%23dd4823%22/%3E%3Cg%20transform%3D%22translate%288%207%29%20scale%281.34%29%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2014a4%204%200%200%201-2-7.5%205%205%200%200%201%2010%200A4%204%200%200%201%2017%2014v6H7Z%22/%3E%3Cpath%20d%3D%22M7%2017h10%22/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./" aria-label="Chefly home">
+    <img src="logo.svg" width="46" height="46" alt="">
+    <span>chefly<span class="brand-dot">.</span></span>
+  </a>
+  <div class="header-right">
+    <div id="backend-status" class="backend-badge" title="Chefly AI Decision Engine">
+      <span class="status-pulse"></span>
+      <span id="backend-status-text">Checking Chefly AI...</span>
+    </div>
+    <span class="header-note">Good food. Already in your kitchen.</span>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="eyebrow">LESS GUESSWORK. MORE GOOD FOOD.</div>
+    <h1>What's cooking?</h1>
+    <p>A few ingredients. A little time. Scaled portions, smart recipe search, and Chefly AI culinary thinking.</p>
+  </div>
+
+  <div class="workspace">
+    <aside class="panel">
+      <!-- Step 01: Kitchen / Pantry -->
+      <div class="step">01 <span>YOUR KITCHEN</span></div>
+      <h2>What do you have?</h2>
+      <p class="muted">Add ingredients from your fridge or pantry.</p>
+
+      <form id="ingredient-form">
+        <label class="sr-only" for="ingredient">Ingredient</label>
+        <div class="add-field">
+          <input id="ingredient" placeholder="Search foods, e.g. chicken, kimchi" list="food-options" aria-describedby="food-help food-error" maxlength="200" autocomplete="off">
+          <button type="submit" id="add-ingredient-btn" aria-label="Add ingredient">+</button>
+        </div>
+        <datalist id="food-options"></datalist>
+        <p id="food-help" class="food-help">Type any food, even if it isn't suggested. Names and quantities work; new ingredients are checked before adding.</p>
+        <div id="ingredient-suggestions" class="ingredient-suggestions" aria-label="Ingredient suggestions" hidden></div>
+        <p id="food-understood" class="food-help" role="status"></p>
+        <p id="food-error" class="food-error" role="alert" hidden></p>
+      </form>
+
+      <div id="chips" class="chips" aria-label="Your ingredients"></div>
+
+      <p class="small-label">QUICK ADD POPULAR STAPLES</p>
+      <div id="quick" class="quick"></div>
+
+      <div class="divider"></div>
+
+      <!-- Step 02: Time Limit -->
+      <div class="step">02 <span>YOUR TIME</span></div>
+      <div class="time-heading">
+        <h2>How much time?</h2>
+        <span class="time-value"><b id="minutes">30</b> min</span>
+      </div>
+      <label class="sr-only" for="time">Available cooking time in minutes</label>
+      <input type="range" id="time" min="10" max="60" step="5" value="30">
+      <div class="range-labels">
+        <span>10 min</span>
+        <span>60 min</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Step 03: Servings Selector -->
+      <div class="step">03 <span>YOUR PORTIONS</span></div>
+      <div class="servings-heading">
+        <h2>How many servings?</h2>
+        <div class="servings-stepper">
+          <button type="button" id="servings-dec" class="stepper-btn" aria-label="Decrease servings">&minus;</button>
+          <span id="servings-display" class="servings-value"><b id="servings-number">1</b> serving</span>
+          <button type="button" id="servings-inc" class="stepper-btn" aria-label="Increase servings">+</button>
+        </div>
+      </div>
+      <div class="servings-quick-pills">
+        <button type="button" class="servings-pill active" data-servings="1">1 serving</button>
+        <button type="button" class="servings-pill" data-servings="2">2 people</button>
+        <button type="button" class="servings-pill" data-servings="4">Family (4)</button>
+        <button type="button" class="servings-pill" data-servings="6">Party (6)</button>
+      </div>
+
+      <button id="find" class="primary">
+        <span>Find my meals</span>
+        <span>✦</span>
+      </button>
+
+      <button id="custom-ai-btn" class="secondary-ai-btn" style="display:none;" title="Create a custom dish with Chefly AI">
+        <span>✦ Formulate Custom Recipe with Chefly AI</span>
+      </button>
+
+      <p class="footnote">Cooking times are estimates. Oil, salt and pepper are pantry basics.</p>
+    </aside>
+
+    <section class="results" aria-label="Meal suggestions">
+      <div class="result-heading">
+        <div>
+          <div class="eyebrow">THE DINNER SHORTLIST</div>
+          <h2 id="results-title">A little kitchen inspiration</h2>
+        </div>
+        <span id="result-count" class="result-count">Try your ingredients</span>
+      </div>
+
+      <p id="result-info" class="muted">Start with what's on hand. Chefly AI will evaluate feasibility and flavor synergy.</p>
+
+      <div class="collection-toolbar">
+        <div class="collection-tabs" aria-label="Recipe collection">
+          <button type="button" id="show-suggestions" class="active" aria-pressed="true">Suggested meals</button>
+          <button type="button" id="show-my-recipes" aria-pressed="false">My recipes <span id="my-recipes-count">0</span></button>
+        </div>
+        <button type="button" id="add-recipe" class="add-recipe-btn">+ Add recipe</button>
+      </div>
+      <p id="recipe-notice" class="food-help" role="status" hidden></p>
+
+      <!-- Recipe Search Bar -->
+      <div class="search-filter-container">
+        <div class="search-input-wrapper">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="recipe-search" type="search" placeholder="Search recipes by name, ingredient, or keyword (e.g. pasta, garlic, quick)..." autocomplete="off" aria-label="Search recipes">
+          <button type="button" id="recipe-search-clear" class="search-clear-btn" aria-label="Clear search" hidden>&times;</button>
+        </div>
+        <div id="search-feedback" class="search-feedback" hidden></div>
+      </div>
+
+      <!-- AI Thinking Loading State -->
+      <div id="ai-thinking-indicator" class="ai-thinking-card" hidden>
+        <div class="thinking-spinner"></div>
+        <div class="thinking-text">
+          <b id="thinking-title">Chefly AI is thinking...</b>
+          <span id="thinking-desc">Evaluating pantry synergy, cooking time feasibility & flavor harmony</span>
+        </div>
+      </div>
+
+      <!-- AI Insights Banner -->
+      <div id="ai-insight-banner" class="ai-insight-banner" hidden>
+        <div class="ai-insight-icon">✦</div>
+        <div class="ai-insight-content">
+          <div class="ai-insight-header">
+            <span class="ai-tag">CHEFLY AI DECISION ENGINE</span>
+            <span id="ai-model-tag" class="ai-model-badge">Chefly AI</span>
+          </div>
+          <p id="ai-summary-text" class="ai-summary"></p>
+          <div id="ai-metrics" class="ai-metrics"></div>
+        </div>
+      </div>
+
+      <!-- Recipe Cards Grid -->
+      <div id="cards" class="cards"></div>
+
+      <div class="bottom-note">
+        <span>✳</span>
+        <div>
+          <b>Your fridge has possibilities.</b>
+          <p>Powered by Chefly AI for deep multi-criteria meal recommendations, dynamic portion scaling, and custom recipe formulation.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="panel food-database" aria-labelledby="food-database-title">
+    <h2 id="food-database-title">Explore food &amp; nutrition</h2>
+    <p>Search USDA FoodData Central. Values are per 100 g of the listed food, not per meal or serving.</p>
+    <form id="food-search-form">
+      <label for="food-search-query">Food name</label>
+      <input id="food-search-query" type="search" minlength="2" maxlength="80" required placeholder="e.g. lentils, cooked">
+      <button type="submit" class="add-recipe-btn">Search foods</button>
+    </form>
+    <p id="food-search-status" role="status"></p>
+    <div id="food-search-results"></div>
+    <p class="food-help">Source: <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a> · Public-domain data (CC0).</p>
+  </section>
+</main>
+
+<footer>
+  <span>Chefly &middot; Powered by Chefly AI</span>
+  <span>Make the most of what you have.</span>
+</footer>
+
+<dialog id="recipe-dialog">
+  <button class="close" aria-label="Close recipe">&times;</button>
+  <div id="recipe-content"></div>
+</dialog>
+
+<dialog id="recipe-editor" aria-labelledby="editor-title">
+  <button type="button" id="close-editor" class="close" aria-label="Close recipe editor">&times;</button>
+  <div class="eyebrow">FROM YOUR KITCHEN</div>
+  <h2 id="editor-title">Add your recipe</h2>
+  <p class="muted">Your recipes are saved in this browser and included in meal suggestions.</p>
+  <form id="recipe-form">
+    <label for="recipe-name">Recipe name</label>
+    <input id="recipe-name" required maxlength="100" placeholder="e.g. Mum's lemon rice">
+    <div class="recipe-field-pair">
+      <div><label for="recipe-time">Total time (minutes)</label><input id="recipe-time" type="number" required min="1" max="240" value="30"></div>
+      <div><label for="recipe-servings">Original servings</label><input id="recipe-servings" type="number" required min="1" max="12" value="2"></div>
+    </div>
+    <fieldset class="recipe-ingredient-fields">
+      <legend>Nutrition per serving</legend>
+      <p class="food-help">Leave all four blank to estimate from supported ingredient amounts, or enter your own values.</p>
+      <div class="recipe-field-pair">
+        <div><label for="recipe-calories">Calories (kcal)</label><input id="recipe-calories" type="number" min="0" step="any"></div>
+        <div><label for="recipe-protein">Protein (g)</label><input id="recipe-protein" type="number" min="0" step="any"></div>
+        <div><label for="recipe-carbs">Carbohydrates (g)</label><input id="recipe-carbs" type="number" min="0" step="any"></div>
+        <div><label for="recipe-fat">Fat (g)</label><input id="recipe-fat" type="number" min="0" step="any"></div>
+      </div>
+    </fieldset>
+    <label for="recipe-description">Description <span class="muted">(optional)</span></label>
+    <textarea id="recipe-description" rows="2" maxlength="500" placeholder="What makes this one special?"></textarea>
+    <fieldset class="recipe-ingredient-fields">
+      <legend>Ingredients &amp; amounts</legend>
+      <p class="food-help">Amounts should be for the original servings above. Any food name is welcome; the same ingredient filter applies here.</p>
+      <div id="recipe-ingredient-rows"></div>
+      <button type="button" id="add-recipe-ingredient" class="text-button">+ Add ingredient</button>
+    </fieldset>
+    <label for="recipe-steps">Method</label>
+    <p class="food-help" id="steps-help">One step per line. Use the original amounts; ingredient quantities scale when you change servings.</p>
+    <textarea id="recipe-steps" rows="5" required maxlength="20000" aria-describedby="steps-help" placeholder="Rinse the rice.&#10;Cook gently until tender.&#10;Fold in the lemon zest and serve."></textarea>
+    <p id="recipe-form-error" class="food-error" role="alert" hidden></p>
+    <div class="editor-actions"><button type="button" id="cancel-recipe" class="text-button">Cancel</button><button type="submit" id="save-recipe" class="add-recipe-btn">Save recipe</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="food-search.js"></script>
+</body>
+</html>
